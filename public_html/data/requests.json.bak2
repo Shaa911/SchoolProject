@@ -1,0 +1,22 @@
+[
+    {
+        "id": "RD-20260129-234919-405",
+        "fullname": "fdsf",
+        "phone": "dfsds",
+        "address": "fdsfsd",
+        "problem": "fdsfsdf",
+        "status": "new",
+        "created_at": "2026-01-29 23:49:19",
+        "updated_at": "2026-01-29 23:49:19"
+    },
+    {
+        "id": "RD-20260129-235058-547",
+        "fullname": "sdf",
+        "phone": "dfs",
+        "address": "fsd",
+        "problem": "fsd",
+        "status": "new",
+        "created_at": "2026-01-29 23:50:58",
+        "updated_at": "2026-01-29 23:50:58"
+    }
+]

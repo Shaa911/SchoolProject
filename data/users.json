@@ -1,0 +1,9 @@
+[
+    {
+        "username": "admin",
+        "email": "admin@site.ru",
+        "password": "$2y$10$krUfZerSn3Bj.RT73AwnAOwS8Ux5Uw\/VZeZkB.d5N\/zqXBWPYyXcW",
+        "created": "2026-02-10 22:05:04",
+        "is_admin": true
+    }
+]

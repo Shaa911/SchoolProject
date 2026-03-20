@@ -1,0 +1,24 @@
+[
+    {
+        "id": 1,
+        "username": "admin",
+        "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password: "password"
+        "email": "admin@example.com",
+        "fullname": "Администратор",
+        "role": "admin",
+        "created_at": "2026-01-30 00:00:00",
+        "last_login": null,
+        "active": true
+    },
+    {
+        "id": 2,
+        "username": "manager",
+        "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password: "password"
+        "email": "manager@example.com",
+        "fullname": "Менеджер",
+        "role": "manager",
+        "created_at": "2026-01-30 00:00:00",
+        "last_login": null,
+        "active": true
+    }
+]

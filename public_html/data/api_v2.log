@@ -1,0 +1,84 @@
+2026-01-30 11:34:17 [START] update_status_v2.php called
+2026-01-30 11:34:17 [DATA] id='RD-20260129-234919-405', status='in_progress'
+2026-01-30 11:34:17 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:34:17 [READ] File size: 1566 bytes
+2026-01-30 11:34:17 [PARSE] Found 5 requests
+2026-01-30 11:34:17 [ERROR] Заявка с ID "RD-20260129-234919-405" не найдена
+2026-01-30 11:34:17 [OUTPUT] Response: {"success":false,"error":"\u0417\u0430\u044f\u0432\u043a\u0430 \u0441 ID \"RD-20260129-234919-405\" \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430","code":400}
+2026-01-30 11:34:17 [END] Script finished
+
+2026-01-30 11:38:26 [START] update_status_v2.php called
+2026-01-30 11:38:26 [DATA] id='RD-20260130-000740-360', status='in_progress'
+2026-01-30 11:38:26 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:26 [READ] File size: 1566 bytes
+2026-01-30 11:38:26 [PARSE] Found 5 requests
+2026-01-30 11:38:26 [FOUND] Request found, old status: rejected
+2026-01-30 11:38:26 [SAVE] Write result: 1569 bytes
+2026-01-30 11:38:26 [SUCCESS] Status updated
+2026-01-30 11:38:26 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-000740-360","old_status":"rejected","new_status":"in_progress","updated_at":"2026-01-30 11:38:26","total_requests":5}
+2026-01-30 11:38:26 [END] Script finished
+
+2026-01-30 11:38:33 [START] update_status_v2.php called
+2026-01-30 11:38:33 [DATA] id='RD-20260130-082556-287', status='new'
+2026-01-30 11:38:33 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:33 [READ] File size: 1569 bytes
+2026-01-30 11:38:33 [PARSE] Found 5 requests
+2026-01-30 11:38:33 [FOUND] Request found, old status: new
+2026-01-30 11:38:33 [SAVE] Write result: 1569 bytes
+2026-01-30 11:38:33 [SUCCESS] Status updated
+2026-01-30 11:38:33 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-082556-287","old_status":"new","new_status":"new","updated_at":"2026-01-30 11:38:33","total_requests":5}
+2026-01-30 11:38:33 [END] Script finished
+
+2026-01-30 11:38:34 [START] update_status_v2.php called
+2026-01-30 11:38:34 [DATA] id='RD-20260130-082556-287', status='completed'
+2026-01-30 11:38:34 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:34 [READ] File size: 1569 bytes
+2026-01-30 11:38:34 [PARSE] Found 5 requests
+2026-01-30 11:38:34 [FOUND] Request found, old status: new
+2026-01-30 11:38:34 [SAVE] Write result: 1575 bytes
+2026-01-30 11:38:34 [SUCCESS] Status updated
+2026-01-30 11:38:34 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-082556-287","old_status":"new","new_status":"completed","updated_at":"2026-01-30 11:38:34","total_requests":5}
+2026-01-30 11:38:34 [END] Script finished
+
+2026-01-30 11:38:37 [START] update_status_v2.php called
+2026-01-30 11:38:37 [DATA] id='RD-20260130-082556-287', status='new'
+2026-01-30 11:38:37 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:37 [READ] File size: 1575 bytes
+2026-01-30 11:38:37 [PARSE] Found 5 requests
+2026-01-30 11:38:37 [FOUND] Request found, old status: completed
+2026-01-30 11:38:37 [SAVE] Write result: 1569 bytes
+2026-01-30 11:38:37 [SUCCESS] Status updated
+2026-01-30 11:38:37 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-082556-287","old_status":"completed","new_status":"new","updated_at":"2026-01-30 11:38:37","total_requests":5}
+2026-01-30 11:38:37 [END] Script finished
+
+2026-01-30 11:38:53 [START] update_status_v2.php called
+2026-01-30 11:38:53 [DATA] id='RD-20260130-111502-537', status='completed'
+2026-01-30 11:38:53 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:53 [READ] File size: 1569 bytes
+2026-01-30 11:38:53 [PARSE] Found 5 requests
+2026-01-30 11:38:53 [FOUND] Request found, old status: new
+2026-01-30 11:38:53 [SAVE] Write result: 1575 bytes
+2026-01-30 11:38:53 [SUCCESS] Status updated
+2026-01-30 11:38:53 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-111502-537","old_status":"new","new_status":"completed","updated_at":"2026-01-30 11:38:53","total_requests":5}
+2026-01-30 11:38:53 [END] Script finished
+
+2026-01-30 11:38:54 [START] update_status_v2.php called
+2026-01-30 11:38:54 [DATA] id='RD-20260130-105347-682', status='completed'
+2026-01-30 11:38:54 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:38:54 [READ] File size: 1575 bytes
+2026-01-30 11:38:54 [PARSE] Found 5 requests
+2026-01-30 11:38:54 [FOUND] Request found, old status: new
+2026-01-30 11:38:54 [SAVE] Write result: 1581 bytes
+2026-01-30 11:38:54 [SUCCESS] Status updated
+2026-01-30 11:38:54 [OUTPUT] Response: {"success":true,"message":"\u0421\u0442\u0430\u0442\u0443\u0441 \u0443\u0441\u043f\u0435\u0448\u043d\u043e \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d","id":"RD-20260130-105347-682","old_status":"new","new_status":"completed","updated_at":"2026-01-30 11:38:54","total_requests":5}
+2026-01-30 11:38:54 [END] Script finished
+
+2026-01-30 11:40:40 [START] update_status_v2.php called
+2026-01-30 11:40:40 [DATA] id='TEST-123', status='completed'
+2026-01-30 11:40:40 [FILE] Checking: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+2026-01-30 11:40:40 [READ] File size: 1270 bytes
+2026-01-30 11:40:40 [PARSE] Found 4 requests
+2026-01-30 11:40:40 [ERROR] Заявка с ID "TEST-123" не найдена
+2026-01-30 11:40:40 [OUTPUT] Response: {"success":false,"error":"\u0417\u0430\u044f\u0432\u043a\u0430 \u0441 ID \"TEST-123\" \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430","code":400}
+2026-01-30 11:40:40 [END] Script finished
+

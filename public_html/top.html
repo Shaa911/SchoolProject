@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейтинг проблемных мест</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        .item {
+            border-bottom: 1px solid #eee;
+            padding: 14px 0;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .count {
+            display: inline-block;
+            background: #ef4444;
+            color: white;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+        <h1>Рейтинг проблемных мест</h1>
+        <div id="list">Загрузка...</div>
+    </div>
+</div>
+
+<script>
+async function loadTop() {
+    const list = document.getElementById('list');
+
+    try {
+        const response = await fetch('top_problems.php');
+        const text = await response.text();
+        const data = JSON.parse(text);
+
+        if (!Array.isArray(data)) {
+            throw new Error(data.error || 'Ошибка загрузки');
+        }
+
+        if (!data.length) {
+            list.innerHTML = 'Пока нет данных.';
+            return;
+        }
+
+        list.innerHTML = data.map((item, index) => `
+            <div class="item">
+                <p><strong>${index + 1}. ${escapeHtml(item.address || '')}</strong></p>
+                <p>${escapeHtml(item.problem || '')}</p>
+                <p>Категория: ${escapeHtml(item.category || 'Не указана')}</p>
+                <span class="count">Повторов: ${escapeHtml(item.duplicate_count || '1')}</span>
+            </div>
+        `).join('');
+    } catch (e) {
+        list.innerHTML = 'Ошибка: ' + escapeHtml(e.message);
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = String(text ?? '');
+    return div.innerHTML;
+}
+
+loadTop();
+</script>
+</body>
+</html>

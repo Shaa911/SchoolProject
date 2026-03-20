@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подача заявки на дорожные работы</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    />
+
+    <style>
+        :root {
+            --bg1: #0f172a;
+            --bg2: #1e1b4b;
+            --bg3: #0f766e;
+            --glass: rgba(255,255,255,0.12);
+            --line: rgba(255,255,255,0.16);
+            --text: #eef4ff;
+            --text-soft: #bfd0ea;
+            --input-bg: rgba(255,255,255,0.94);
+            --input-border: rgba(148, 163, 184, 0.28);
+            --focus: #8b5cf6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --shadow: 0 20px 50px rgba(0,0,0,0.24);
+            --shadow-soft: 0 12px 28px rgba(0,0,0,0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(59,130,246,0.20), transparent 20%),
+                radial-gradient(circle at 88% 12%, rgba(139,92,246,0.20), transparent 18%),
+                radial-gradient(circle at 72% 82%, rgba(34,197,94,0.16), transparent 20%),
+                linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+            padding: 28px 16px 40px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.18;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatBlob 14s ease-in-out infinite;
+        }
+
+        body::before {
+            background: #60a5fa;
+            top: -120px;
+            left: -90px;
+        }
+
+        body::after {
+            background: #a78bfa;
+            right: -80px;
+            bottom: -110px;
+            animation-delay: -6s;
+        }
+
+        @keyframes floatBlob {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+            50% { transform: translateY(18px) translateX(10px) scale(1.05); }
+        }
+
+        .page {
+            max-width: 1050px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            animation: pageIn .8s ease;
+        }
+
+        @keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-fab {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 58px;
+            height: 58px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.84);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1200;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.25);
+            backdrop-filter: blur(12px);
+            transition: transform .22s ease, background .22s ease;
+        }
+
+        .menu-fab:hover {
+            transform: scale(1.06);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .menu-fab.active {
+            transform: rotate(90deg);
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 18, 35, 0.36);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .28s ease;
+            z-index: 1100;
+        }
+
+        .menu-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 330px;
+            max-width: 88vw;
+            height: 100vh;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            box-shadow: -14px 0 40px rgba(0,0,0,0.18);
+            transform: translateX(110%);
+            transition: transform .34s ease;
+            z-index: 1150;
+            padding: 84px 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .side-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-head {
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .drawer-head strong {
+            display: block;
+            font-size: 18px;
+            color: #1f2a44;
+            margin-bottom: 4px;
+        }
+
+        .drawer-head span {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .drawer-links {
+            display: grid;
+            gap: 12px;
+        }
+
+        .drawer-link {
+            border: none;
+            border-radius: 18px;
+            padding: 16px;
+            color: white;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .drawer-link:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .drawer-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .drawer-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .drawer-text small {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: .9;
+            margin-top: 3px;
+        }
+
+        .link-login { background: linear-gradient(135deg, #243b55 0%, #141e30 100%); }
+        .link-status { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+        .link-top { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .link-tg { background: linear-gradient(135deg, #229ED9 0%, #1b7db0 100%); }
+        .link-hotline { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: clamp(30px, 4.6vw, 54px);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.5px;
+            text-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
+
+        .hero p {
+            max-width: 760px;
+            margin: 0 auto;
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--text-soft);
+        }
+
+        .form-shell {
+            border-radius: 28px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.34), rgba(255,255,255,0.08));
+            box-shadow: var(--shadow);
+        }
+
+        .form-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.10));
+            backdrop-filter: blur(18px);
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+        }
+
+        .card-top {
+            position: relative;
+            padding: 28px 28px 18px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08));
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .card-top::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+        }
+
+        .card-top h2 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            color: white;
+        }
+
+        .card-top p {
+            margin: 0;
+            color: var(--text-soft);
+            line-height: 1.6;
+            max-width: 760px;
+        }
+
+        form {
+            padding: 26px;
+        }
+
+        .info-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin: 4px 0 24px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .info-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 30px rgba(0,0,0,0.14);
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 7px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .info-item span {
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 9px;
+            color: white;
+        }
+
+        .required {
+            color: #fb7185;
+            margin-left: 4px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            border: 1.5px solid var(--input-border);
+            border-radius: 16px;
+            background: var(--input-bg);
+            padding: 14px 15px;
+            font-size: 16px;
+            color: #172033;
+            outline: none;
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--focus);
+            box-shadow: 0 0 0 5px rgba(139, 92, 246, 0.14);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            min-height: 145px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .field-error input,
+        .field-error textarea,
+        .field-error select {
+            border-color: #fca5a5;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+        }
+
+        .hint {
+            margin-top: 8px;
+            color: var(--text-soft);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error-text {
+            display: none;
+            margin-top: 7px;
+            color: #fecaca;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .field-error .error-text {
+            display: block;
+        }
+
+        .upload-box,
+        .geo-box {
+            border: 1.5px dashed rgba(255,255,255,0.22);
+            border-radius: 18px;
+            padding: 18px;
+            background: rgba(255,255,255,0.08);
+            transition: border-color .2s ease, background .2s ease, transform .2s ease;
+        }
+
+        .upload-box:hover,
+        .geo-box:hover {
+            border-color: rgba(255,255,255,0.34);
+            background: rgba(255,255,255,0.10);
+            transform: translateY(-2px);
+        }
+
+        input[type="file"] {
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            color: white;
+        }
+
+        .preview-box {
+            display: none;
+            margin-top: 14px;
+            animation: fadeUp .3s ease;
+        }
+
+        .preview-box img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+        }
+
+        .map-picker-box {
+            margin-top: 14px;
+            border: 1.5px dashed rgba(255,255,255,0.22);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .map-picker-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        #mapPicker {
+            width: 100%;
+            height: 320px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+            display: none;
+            margin-top: 10px;
+        }
+
+        .coords-box {
+            margin-top: 10px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(147,197,253,0.22);
+            border-radius: 14px;
+            padding: 12px;
+            color: #dbeafe;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .submit-row {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+            box-shadow: 0 14px 28px rgba(0,0,0,0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+            transition: left .5s ease;
+        }
+
+        .btn:hover::before {
+            left: 140%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-geo {
+            background: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+            max-width: 340px;
+            font-size: 15px;
+            padding: 16px 18px;
+        }
+
+        .btn-map {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            font-size: 15px;
+            padding: 16px 18px;
+        }
+
+        .message {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.55;
+            backdrop-filter: blur(10px);
+        }
+
+        .message.success {
+            background: rgba(34,197,94,0.16);
+            color: #dcfce7;
+            border: 1px solid rgba(34,197,94,0.22);
+        }
+
+        .message.error {
+            background: rgba(239,68,68,0.16);
+            color: #fee2e2;
+            border: 1px solid rgba(239,68,68,0.22);
+        }
+
+        .request-number-box {
+            margin-top: 16px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(147,197,253,0.32);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+            backdrop-filter: blur(10px);
+            animation: fadeUp .35s ease;
+        }
+
+        .request-number-box .label {
+            font-size: 14px;
+            color: #bfdbfe;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .request-number-box .number {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: white;
+            font-family: "Courier New", monospace;
+            word-break: break-word;
+            text-shadow: 0 6px 20px rgba(0,0,0,0.18);
+        }
+
+        .request-number-box .hint {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 14px;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .grid,
+            .info-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .card-top,
+            form {
+                padding: 20px;
+            }
+
+            .btn-geo,
+            .btn-map {
+                max-width: none;
+                width: 100%;
+            }
+
+            .side-drawer {
+                width: 280px;
+            }
+
+            #mapPicker {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="menu-fab" id="menuFab" onclick="toggleDrawer()">☰</button>
+    <div class="menu-overlay" id="menuOverlay" onclick="closeDrawer()"></div>
+
+    <aside class="side-drawer" id="sideDrawer">
+        <div class="drawer-head">
+            <strong>Меню</strong>
+            <span>Быстрые действия</span>
+        </div>
+
+        <div class="drawer-links">
+            <button type="button" class="drawer-link link-login" onclick="window.location.href='login.html'">
+                <span class="drawer-icon">🔐</span>
+                <span class="drawer-text">Войти<small>панель и доступ</small></span>
+            </button>
+
+            <a href="status.html" class="drawer-link link-status">
+                <span class="drawer-icon">📄</span>
+                <span class="drawer-text">Статус<small>проверить заявку</small></span>
+            </a>
+
+            <a href="top.html" class="drawer-link link-top">
+                <span class="drawer-icon">📍</span>
+                <span class="drawer-text">Места<small>проблемные точки</small></span>
+            </a>
+
+            <a href="https://t.me/Predlozhkabymak_bot" target="_blank" class="drawer-link link-tg">
+                <span class="drawer-icon">✈️</span>
+                <span class="drawer-text">Telegram<small>техподдержка</small></span>
+            </a>
+
+            <a href="tel:+78001234567" class="drawer-link link-hotline">
+                <span class="drawer-icon">📞</span>
+                <span class="drawer-text">Горячая линия<small>быстрая связь</small></span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="page">
+        <div class="hero">
+            <div class="hero-badge">🚧 Единый стиль с админ-панелью</div>
+            <h1>Подача заявки на дорожные работы</h1>
+            <p>
+                Сообщите о яме на дороге, стёртой разметке, повреждённом покрытии
+                или другой проблеме. Добавьте фото и геометку — так участок будет проще найти и обработать.
+            </p>
+        </div>
+
+        <div class="form-shell">
+            <div class="form-card">
+                <div class="card-top">
+                    <h2>Заполните заявку</h2>
+                    <p>
+                        Укажите свои данные, выберите категорию, опишите проблему,
+                        прикрепите фото и при желании добавьте геометку.
+                    </p>
+                </div>
+
+                <form id="requestForm" enctype="multipart/form-data" novalidate>
+                    <div class="info-strip">
+                        <div class="info-item">
+                            <strong>🛣 Что можно указать</strong>
+                            <span>Яма, трещины, отсутствие разметки, разрушенное покрытие, просадка дороги.</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>📞 Формат телефона</strong>
+                            <span>Только номер РФ: начинается с +7 и без букв.</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>📍 Повторы учитываются</strong>
+                            <span>Если адрес и проблема совпадают, система увеличит счётчик повторов.</span>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="field" id="field-fullname">
+                            <label for="fullname">Имя<span class="required">*</span></label>
+                            <input type="text" id="fullname" name="fullname" placeholder="Например: Иван Петров" required>
+                            <div class="hint">Укажите имя, чтобы по заявке можно было обратиться к вам.</div>
+                            <div class="error-text">Пожалуйста, укажите имя.</div>
+                        </div>
+
+                        <div class="field" id="field-phone">
+                            <label for="phone">Телефон<span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" placeholder="+7 (999) 123-45-67" required>
+                            <div class="hint">Только номер РФ: например, +7 (999) 123-45-67.</div>
+                            <div class="error-text">Введите корректный номер РФ в формате +7...</div>
+                        </div>
+
+                        <div class="field full" id="field-category">
+                            <label for="category">Категория проблемы<span class="required">*</span></label>
+                            <select id="category" name="category" required>
+                                <option value="">Выберите категорию</option>
+                                <option value="Яма на дороге">Яма на дороге</option>
+                                <option value="Стертая разметка">Стертая разметка</option>
+                                <option value="Трещины на покрытии">Трещины на покрытии</option>
+                                <option value="Просадка дороги">Просадка дороги</option>
+                                <option value="Опасный участок у перехода">Опасный участок у перехода</option>
+                                <option value="Повреждение бордюра">Повреждение бордюра</option>
+                                <option value="Другое">Другое</option>
+                            </select>
+                            <div class="hint">Категория помогает быстрее обработать заявку.</div>
+                            <div class="error-text">Выберите категорию проблемы.</div>
+                        </div>
+
+                        <div class="field full" id="field-address">
+                            <label for="address">Адрес проблемы<span class="required">*</span></label>
+                            <input type="text" id="address" name="address" placeholder="Например: г. Москва, ул. Ленина, дом 15, возле перехода" required>
+                            <div class="hint">Постарайтесь указать адрес как можно точнее.</div>
+                            <div class="error-text">Пожалуйста, укажите адрес проблемы.</div>
+                        </div>
+
+                        <div class="field full" id="field-problem">
+                            <label for="problem">Описание проблемы<span class="required">*</span></label>
+                            <textarea id="problem" name="problem" placeholder="Например: Возле школы стерлась пешеходная разметка, из-за чего водителям плохо видно переход. Это создает опасность для детей и пешеходов." required></textarea>
+                            <div class="hint">Пример: «После зимы на проезжей части появились глубокие ямы. Машины вынуждены резко объезжать поврежденный участок дороги».</div>
+                            <div class="error-text">Опишите проблему подробнее.</div>
+                        </div>
+
+                        <div class="field full">
+                            <label for="photo">Фото проблемы</label>
+                            <div class="upload-box">
+                                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/gif">
+                                <div class="hint">Можно прикрепить JPG, PNG, WEBP, GIF. Максимальный размер — 5 МБ.</div>
+
+                                <div class="preview-box" id="previewBox">
+                                    <img id="previewImage" src="" alt="Предпросмотр фото">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field full">
+                            <label>Геометка</label>
+                            <div class="geo-box">
+                                <div class="map-picker-actions">
+                                    <button type="button" class="btn btn-geo" onclick="getLocation()">📍 Определить автоматически</button>
+                                    <button type="button" class="btn btn-map" onclick="toggleMapPicker()">🗺 Выбрать точку на карте</button>
+                                </div>
+
+                                <div class="hint" id="geoStatus">Геометка не выбрана</div>
+
+                                <div class="map-picker-box">
+                                    <div class="hint">
+                                        На телефоне можно просто открыть карту и нажать на нужное место. Координаты сохранятся в заявку.
+                                    </div>
+
+                                    <div id="mapPicker"></div>
+
+                                    <div class="coords-box" id="coordsBox" style="display:none;">
+                                        <strong>Выбранные координаты:</strong><br>
+                                        <span id="coordsText">—</span>
+                                    </div>
+                                </div>
+
+                                <input type="hidden" id="latitude" name="latitude">
+                                <input type="hidden" id="longitude" name="longitude">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="submit-row">
+                        <button type="submit" class="btn btn-main">Оставить заявку</button>
+                    </div>
+
+                    <div id="message"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            После отправки заявка будет сохранена, а её номер можно использовать для проверки статуса.
+        </div>
+    </div>
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+
+    <script>
+        const form = document.getElementById('requestForm');
+        const message = document.getElementById('message');
+        const photoInput = document.getElementById('photo');
+        const previewBox = document.getElementById('previewBox');
+        const previewImage = document.getElementById('previewImage');
+
+        const fullnameInput = document.getElementById('fullname');
+        const phoneInput = document.getElementById('phone');
+        const categoryInput = document.getElementById('category');
+        const addressInput = document.getElementById('address');
+        const problemInput = document.getElementById('problem');
+
+        let pickerMap = null;
+        let pickerMarker = null;
+        let mapOpened = false;
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('sideDrawer');
+            const overlay = document.getElementById('menuOverlay');
+            const fab = document.getElementById('menuFab');
+
+            drawer.classList.toggle('open');
+            overlay.classList.toggle('open');
+            fab.classList.toggle('active');
+        }
+
+        function closeDrawer() {
+            document.getElementById('sideDrawer').classList.remove('open');
+            document.getElementById('menuOverlay').classList.remove('open');
+            document.getElementById('menuFab').classList.remove('active');
+        }
+
+        photoInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) {
+                previewBox.style.display = 'none';
+                previewImage.src = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewImage.src = e.target.result;
+                previewBox.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        phoneInput.addEventListener('input', function () {
+            let value = this.value;
+            value = value.replace(/[A-Za-zА-Яа-яЁё]/g, '');
+
+            if (value.startsWith('8')) {
+                value = '+7' + value.slice(1);
+            }
+
+            if (!value.startsWith('+7')) {
+                if (value.startsWith('+')) {
+                    value = '+7';
+                }
+            }
+
+            this.value = value;
+            validatePhone();
+        });
+
+        fullnameInput.addEventListener('input', () => validateRequiredText('fullname'));
+        categoryInput.addEventListener('change', () => validateSelect('category'));
+        addressInput.addEventListener('input', () => validateRequiredText('address'));
+        problemInput.addEventListener('input', () => validateRequiredText('problem'));
+
+        function setFieldError(fieldId, hasError) {
+            const field = document.getElementById('field-' + fieldId);
+            if (!field) return;
+            field.classList.toggle('field-error', hasError);
+        }
+
+        function validateRequiredText(fieldId) {
+            const input = document.getElementById(fieldId);
+            const isValid = input.value.trim() !== '';
+            setFieldError(fieldId, !isValid);
+            return isValid;
+        }
+
+        function validateSelect(fieldId) {
+            const input = document.getElementById(fieldId);
+            const isValid = input.value.trim() !== '';
+            setFieldError(fieldId, !isValid);
+            return isValid;
+        }
+
+        function validatePhone() {
+            const value = phoneInput.value.trim();
+
+            if (value === '') {
+                setFieldError('phone', true);
+                return false;
+            }
+
+            if (/[A-Za-zА-Яа-яЁё]/.test(value)) {
+                setFieldError('phone', true);
+                return false;
+            }
+
+            if (!value.startsWith('+7')) {
+                setFieldError('phone', true);
+                return false;
+            }
+
+            const digits = value.replace(/\D/g, '');
+            if (digits.length !== 11 || digits[0] !== '7') {
+                setFieldError('phone', true);
+                return false;
+            }
+
+            setFieldError('phone', false);
+            return true;
+        }
+
+        function validateForm() {
+            const validFullname = validateRequiredText('fullname');
+            const validPhone = validatePhone();
+            const validCategory = validateSelect('category');
+            const validAddress = validateRequiredText('address');
+            const validProblem = validateRequiredText('problem');
+
+            return validFullname && validPhone && validCategory && validAddress && validProblem;
+        }
+
+        function toggleMapPicker() {
+            const mapEl = document.getElementById('mapPicker');
+
+            if (!mapOpened) {
+                mapEl.style.display = 'block';
+                initMapPicker();
+                mapOpened = true;
+            } else {
+                mapEl.style.display = mapEl.style.display === 'none' ? 'block' : 'none';
+                if (mapEl.style.display === 'block' && pickerMap) {
+                    setTimeout(() => pickerMap.invalidateSize(), 200);
+                }
+            }
+        }
+
+        function initMapPicker() {
+            if (pickerMap) {
+                setTimeout(() => pickerMap.invalidateSize(), 200);
+                return;
+            }
+
+            pickerMap = L.map('mapPicker').setView([55.751244, 37.618423], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(pickerMap);
+
+            pickerMap.on('click', function(e) {
+                const lat = e.latlng.lat;
+                const lng = e.latlng.lng;
+
+                setGeoPoint(lat, lng);
+
+                if (pickerMarker) {
+                    pickerMarker.setLatLng([lat, lng]);
+                } else {
+                    pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
+                }
+            });
+
+            setTimeout(() => pickerMap.invalidateSize(), 200);
+        }
+
+        function setGeoPoint(lat, lng) {
+            document.getElementById('latitude').value = String(lat);
+            document.getElementById('longitude').value = String(lng);
+
+            document.getElementById('geoStatus').textContent =
+                'Геометка добавлена: ' + lat.toFixed(6) + ', ' + lng.toFixed(6);
+
+            document.getElementById('coordsBox').style.display = 'block';
+            document.getElementById('coordsText').textContent =
+                lat.toFixed(6) + ', ' + lng.toFixed(6);
+        }
+
+        function getLocation() {
+            const geoStatus = document.getElementById('geoStatus');
+
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+                geoStatus.textContent = 'Автоопределение работает только через HTTPS. Выберите точку на карте ниже.';
+                toggleMapPicker();
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                geoStatus.textContent = 'Геолокация не поддерживается браузером. Выберите точку на карте ниже.';
+                toggleMapPicker();
+                return;
+            }
+
+            geoStatus.textContent = 'Определение местоположения...';
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    setGeoPoint(lat, lng);
+
+                    const mapEl = document.getElementById('mapPicker');
+                    mapEl.style.display = 'block';
+                    initMapPicker();
+
+                    pickerMap.setView([lat, lng], 16);
+
+                    if (pickerMarker) {
+                        pickerMarker.setLatLng([lat, lng]);
+                    } else {
+                        pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
+                    }
+                },
+                function(error) {
+                    if (error.code === 1) {
+                        geoStatus.textContent = 'Доступ к геолокации запрещён. Выберите точку на карте ниже.';
+                    } else if (error.code === 2) {
+                        geoStatus.textContent = 'Не удалось определить местоположение. Выберите точку на карте ниже.';
+                    } else if (error.code === 3) {
+                        geoStatus.textContent = 'Истекло время ожидания. Выберите точку на карте ниже.';
+                    } else {
+                        geoStatus.textContent = 'Не удалось получить геолокацию. Выберите точку на карте ниже.';
+                    }
+
+                    toggleMapPicker();
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function formatRequestNumber(id) {
+            const value = String(id).padStart(6, '0');
+            return 'REQ-' + value.slice(0, 3) + '-' + value.slice(3);
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            message.innerHTML = '';
+
+            if (!validateForm()) {
+                message.innerHTML = `<div class="message error">Пожалуйста, заполните все обязательные поля корректно.</div>`;
+                const firstError = document.querySelector('.field-error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('submit_request.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const text = await response.text();
+
+                if (!text.trim()) {
+                    throw new Error('Пустой ответ от сервера');
+                }
+
+                const result = JSON.parse(text);
+
+                if (result.success) {
+                    const requestNumber = result.request_number || (result.request_id ? formatRequestNumber(result.request_id) : '—');
+
+                    message.innerHTML = `
+                        <div class="message success">${escapeHtml(result.message || 'Заявка успешно отправлена')}</div>
+                        <div class="request-number-box">
+                            <div class="label">Ваш номер заявки</div>
+                            <div class="number">${escapeHtml(requestNumber)}</div>
+                            <div class="hint">Сохраните этот номер. По нему можно проверить статус заявки.</div>
+                        </div>
+                    `;
+
+                    form.reset();
+                    previewBox.style.display = 'none';
+                    previewImage.src = '';
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                    document.getElementById('geoStatus').textContent = 'Геометка не выбрана';
+                    document.getElementById('coordsBox').style.display = 'none';
+                    document.getElementById('coordsText').textContent = '—';
+
+                    if (pickerMarker && pickerMap) {
+                        pickerMap.removeLayer(pickerMarker);
+                        pickerMarker = null;
+                    }
+
+                    ['fullname', 'phone', 'category', 'address', 'problem'].forEach(id => setFieldError(id, false));
+                } else {
+                    message.innerHTML = `<div class="message error">${escapeHtml(result.error || 'Ошибка отправки заявки')}</div>`;
+                }
+            } catch (error) {
+                message.innerHTML = `<div class="message error">Ошибка: ${escapeHtml(error.message)}</div>`;
+            }
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

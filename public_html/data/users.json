@@ -1,0 +1,9 @@
+[
+    {
+        "username": "admin",
+        "email": "admin@zapasc0v.beget.tech",
+        "password": "$2y$10$Wdbj8N1F6h5q5wK8Q7nQkO1L7vT3mYpQwR2sV9xXyZzAaBbCcDdEeFfGgHh",
+        "created": "2024-01-01 12:00:00",
+        "is_admin": true
+    }
+]

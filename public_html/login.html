@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в панель</title>
+    <style>
+        :root {
+            --bg1: #0f172a;
+            --bg2: #1e1b4b;
+            --bg3: #0f766e;
+            --glass: rgba(255,255,255,0.12);
+            --line: rgba(255,255,255,0.16);
+            --text: #eef4ff;
+            --text-soft: #bfd0ea;
+            --input-bg: rgba(255,255,255,0.94);
+            --input-border: rgba(148, 163, 184, 0.28);
+            --focus: #8b5cf6;
+            --danger: #ef4444;
+            --shadow: 0 20px 50px rgba(0,0,0,0.24);
+            --shadow-soft: 0 12px 28px rgba(0,0,0,0.14);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 12% 14%, rgba(59,130,246,0.20), transparent 20%),
+                radial-gradient(circle at 88% 12%, rgba(139,92,246,0.20), transparent 18%),
+                radial-gradient(circle at 72% 82%, rgba(34,197,94,0.16), transparent 20%),
+                linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.18;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatBlob 14s ease-in-out infinite;
+        }
+
+        body::before {
+            background: #60a5fa;
+            top: -120px;
+            left: -90px;
+        }
+
+        body::after {
+            background: #a78bfa;
+            right: -80px;
+            bottom: -110px;
+            animation-delay: -6s;
+        }
+
+        @keyframes floatBlob {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+            50% { transform: translateY(18px) translateX(10px) scale(1.05); }
+        }
+
+        .page {
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            z-index: 1;
+            animation: pageIn .8s ease;
+        }
+
+        @keyframes pageIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-shell {
+            border-radius: 28px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.34), rgba(255,255,255,0.08));
+            box-shadow: var(--shadow);
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.10));
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            overflow: hidden;
+        }
+
+        .card-top {
+            padding: 28px 26px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08));
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 34px;
+            line-height: 1.1;
+            color: white;
+        }
+
+        .subtitle {
+            margin: 0 auto;
+            color: var(--text-soft);
+            line-height: 1.6;
+            max-width: 380px;
+            font-size: 15px;
+        }
+
+        form {
+            padding: 24px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 800;
+            color: white;
+            font-size: 15px;
+        }
+
+        input {
+            width: 100%;
+            border: 1.5px solid var(--input-border);
+            border-radius: 16px;
+            background: var(--input-bg);
+            padding: 14px 15px;
+            font-size: 16px;
+            color: #172033;
+            outline: none;
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus {
+            border-color: var(--focus);
+            box-shadow: 0 0 0 5px rgba(139, 92, 246, 0.14);
+            transform: translateY(-1px);
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 16px 18px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.18);
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.55;
+            backdrop-filter: blur(10px);
+        }
+
+        .message.error {
+            background: rgba(239,68,68,0.16);
+            color: #fee2e2;
+            border: 1px solid rgba(239,68,68,0.22);
+        }
+
+        .links {
+            padding: 0 24px 24px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .link-btn {
+            text-decoration: none;
+            text-align: center;
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 14px;
+            font-weight: 800;
+            color: white;
+            transition: transform .18s ease, filter .18s ease;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.14);
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .link-home {
+            background: linear-gradient(135deg, #243b55 0%, #141e30 100%);
+        }
+
+        .link-register {
+            background: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card-shell">
+            <div class="card">
+                <div class="card-top">
+                    <div class="badge">🔐 Безопасный вход</div>
+                    <h1>Вход в панель</h1>
+                    <p class="subtitle">
+                        Войдите в аккаунт после одобрения регистрации администратором.
+                    </p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="field">
+                        <label for="login">Логин</label>
+                        <input type="text" id="login" name="login" placeholder="Введите логин" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" name="password" placeholder="Введите пароль" required>
+                    </div>
+
+                    <button type="submit" class="btn">Войти в панель</button>
+
+                    <div id="message"></div>
+                </form>
+
+                <div class="links">
+                    <a href="index.html" class="link-btn link-home">На главную</a>
+                    <a href="register.html" class="link-btn link-register">Регистрация</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const message = document.getElementById('message');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            message.innerHTML = '';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('login.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const text = await response.text();
+
+                if (!text.trim()) {
+                    throw new Error('Пустой ответ от сервера');
+                }
+
+                const result = JSON.parse(text);
+
+                if (result.success) {
+                    window.location.href = 'admin.php';
+                } else {
+                    message.innerHTML = '<div class="message error">' + escapeHtml(result.error || 'Ошибка входа') + '</div>';
+                }
+            } catch (error) {
+                message.innerHTML = '<div class="message error">Ошибка: ' + escapeHtml(error.message) + '</div>';
+            }
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text ?? '');
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

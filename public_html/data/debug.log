@@ -1,0 +1,114 @@
+=== 2026-01-29 22:55:14 ===
+REQUEST_METHOD: POST
+POST data: Array
+(
+    [fullname] => Тест
+    [phone] => 123
+    [address] => Тест
+    [problem] => Тест
+)
+
+Log file is writable: YES
+Header set
+Method is POST
+Data is valid
+Response: {"success":true,"message":"\u0417\u0430\u044f\u0432\u043a\u0430 #TEST-1769716514 \u043f\u0440\u0438\u043d\u044f\u0442\u0430!","request_id":"TEST-1769716514","timestamp":"2026-01-29 22:55:14"}
+JSON echoed
+=== END ===
+
+=== 2026-01-29 22:55:29 ===
+REQUEST_METHOD: POST
+POST data: Array
+(
+    [fullname] => Тестовый пользователь
+    [phone] => +79991234567
+    [address] => ул. Тестовая, д. 1
+    [problem] => Тестовая проблема для проверки
+)
+
+Log file is writable: YES
+Header set
+Method is POST
+Data is valid
+Response: {"success":true,"message":"\u0417\u0430\u044f\u0432\u043a\u0430 #TEST-1769716529 \u043f\u0440\u0438\u043d\u044f\u0442\u0430!","request_id":"TEST-1769716529","timestamp":"2026-01-29 22:55:29"}
+JSON echoed
+=== END ===
+
+=== 2026-01-29 22:56:00 ===
+REQUEST_METHOD: POST
+POST data: Array
+(
+    [fullname] => Тестовый пользователь
+    [phone] => +79991234567
+    [address] => ул. Тестовая, д. 1
+    [problem] => Тестовая проблема для проверки
+)
+
+Log file is writable: YES
+Header set
+Method is POST
+Data is valid
+Response: {"success":true,"message":"\u0417\u0430\u044f\u0432\u043a\u0430 #TEST-1769716560 \u043f\u0440\u0438\u043d\u044f\u0442\u0430!","request_id":"TEST-1769716560","timestamp":"2026-01-29 22:56:00"}
+JSON echoed
+=== END ===
+
+=== 2026-01-29 22:57:35 ===
+REQUEST_METHOD: POST
+POST data: Array
+(
+    [fullname] => fdsfds
+    [phone] => fdsfsdsdf
+    [address] => fdsdsf
+    [problem] => dsfdfsdfsdfs
+)
+
+Log file is writable: YES
+Header set
+Method is POST
+Data is valid
+Response: {"success":true,"message":"\u0417\u0430\u044f\u0432\u043a\u0430 #TEST-1769716655 \u043f\u0440\u0438\u043d\u044f\u0442\u0430!","request_id":"TEST-1769716655","timestamp":"2026-01-29 22:57:35"}
+JSON echoed
+=== END ===
+
+2026-01-29 23:54:26 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 552 байт
+Права: 0666
+2026-01-29 23:54:26 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:55:11 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 552 байт
+Права: 0666
+2026-01-29 23:55:11 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:56:05 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 553 байт
+Права: 0666
+2026-01-29 23:56:05 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:57:18 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 553 байт
+Права: 0666
+2026-01-29 23:57:18 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:57:18 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 553 байт
+Права: 0666
+2026-01-29 23:57:18 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:57:18 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 553 байт
+Права: 0666
+2026-01-29 23:57:18 [get_requests] Успешно! Возвращаем 2 заявок
+2026-01-29 23:58:00 [get_requests] Запрос получен
+Файл: /home/z/zapasc0v/zapasc0v.beget.tech/public_html/data/requests.json
+Существует: Да
+Размер: 553 байт
+Права: 0666
+2026-01-29 23:58:00 [get_requests] Успешно! Возвращаем 2 заявок
